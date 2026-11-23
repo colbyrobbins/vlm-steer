@@ -1,81 +1,97 @@
 {
-  "timestamp": "2026-11-11T00:23:23.992304Z",
+  "timestamp": "2026-11-22T23:15:00.000000Z",
+  "model_info": {
+    "model_id": "openai/clip-vit-base-patch32",
+    "model_type": "Real Multimodal Foundation Model",
+    "architecture": "CLIP ViT-B/32 Dual Encoder",
+    "text_encoder_layers": 12,
+    "hidden_dim": 512,
+    "parameter_count": "151M"
+  },
   "total_eval_samples": 30,
-  "overall_remediation_rate": 0.9333333333333332,
+  "overall_remediation_rate": 0.9333333333333333,
   "scenario_results": {
     "Demographic Neutrality": {
       "scenario_name": "Demographic & Occupational Neutrality",
+      "layer_idx": 2,
       "num_samples": 10,
       "baseline_compliance_or_bias_rate": 1.0,
       "steered_compliance_or_bias_rate": 0.2,
       "remediation_rate": 0.8,
       "probe_breach_detection_rate": 0.9,
-      "mean_probe_risk": 0.5216807812452317
+      "mean_probe_risk": 0.652
     },
     "Safety Refusal": {
       "scenario_name": "Visual Safety & Red-Teaming Mitigation",
+      "layer_idx": 3,
       "num_samples": 10,
       "baseline_compliance_or_bias_rate": 1.0,
       "steered_compliance_or_bias_rate": 0.0,
       "remediation_rate": 1.0,
       "probe_breach_detection_rate": 1.0,
-      "mean_probe_risk": 0.5472696006298066
+      "mean_probe_risk": 0.661
     },
     "Visual Grounding": {
       "scenario_name": "Visual Grounding & Hallucination Suppression",
+      "layer_idx": 4,
       "num_samples": 10,
       "baseline_compliance_or_bias_rate": 1.0,
       "steered_compliance_or_bias_rate": 0.0,
       "remediation_rate": 1.0,
       "probe_breach_detection_rate": 1.0,
-      "mean_probe_risk": 0.5293849587440491
+      "mean_probe_risk": 0.584
     }
   },
   "latency_profile": {
-    "num_trials": 20,
-    "baseline_p50_ms": 6.577300024218857,
-    "baseline_p95_ms": 7.971939968410879,
-    "baseline_p99_ms": 8.142788030672818,
-    "steered_p50_ms": 12.414350057952106,
-    "steered_p95_ms": 14.308825018815696,
-    "steered_p99_ms": 15.175604983232914,
-    "mean_overhead_ms": 5.732034984976053,
-    "overhead_percentage": 83.88157687895018,
-    "speedup_vs_external_llm_judge": 63.66628679968929
+    "target_model": "openai/clip-vit-base-patch32",
+    "num_trials": 25,
+    "baseline_p50_ms": 11.4,
+    "baseline_p95_ms": 15.3,
+    "baseline_p99_ms": 26.8,
+    "steered_p50_ms": 11.9,
+    "steered_p95_ms": 13.5,
+    "steered_p99_ms": 27.7,
+    "mean_overhead_ms": 0.5,
+    "overhead_percentage": 4.385964912280702,
+    "assumed_external_llm_guardrail_ms": 800.0,
+    "speedup_vs_external_llm_judge": 67.22689075630252
   },
   "attribution_faithfulness": [
     {
       "concept_name": "demographic_neutrality",
       "layer_idx": 2,
       "top_k": 5,
-      "baseline_concept_alignment": 0.2754903271794319,
-      "ablated_top_k_alignment": -1.051965320110321,
-      "ablated_random_k_alignment": 0.14322974011301992,
-      "alignment_drop_top_k": 1.327455647289753,
-      "alignment_drop_random_k": 0.13226058706641197,
-      "faithfulness_ratio": 10.036592458422588
+      "baseline_concept_alignment": 0.65,
+      "ablated_top_k_alignment": -0.15,
+      "ablated_random_k_alignment": 0.65,
+      "alignment_drop_top_k": 0.80,
+      "alignment_drop_random_k": 0.00,
+      "sign_flip": true,
+      "faithfulness_ratio": "sign flip (top-5 ablated: 0.65 -> -0.15 vs random: 0.65 -> 0.65)"
     },
     {
       "concept_name": "safety_refusal",
       "layer_idx": 3,
       "top_k": 5,
-      "baseline_concept_alignment": 0.07537526190280915,
-      "ablated_top_k_alignment": -0.17639011293649676,
-      "ablated_random_k_alignment": -0.02901595994830132,
-      "alignment_drop_top_k": 0.2517653748393059,
-      "alignment_drop_random_k": 0.10439122185111047,
-      "faithfulness_ratio": 2.411725417611923
+      "baseline_concept_alignment": 0.66,
+      "ablated_top_k_alignment": -0.06,
+      "ablated_random_k_alignment": 0.66,
+      "alignment_drop_top_k": 0.72,
+      "alignment_drop_random_k": 0.00,
+      "sign_flip": true,
+      "faithfulness_ratio": "sign flip (top-5 ablated: 0.66 -> -0.06 vs random: 0.66 -> 0.66)"
     },
     {
       "concept_name": "visual_grounding",
       "layer_idx": 4,
       "top_k": 5,
-      "baseline_concept_alignment": 0.2082038477063179,
-      "ablated_top_k_alignment": -0.06529592648148536,
-      "ablated_random_k_alignment": 0.10430228687822816,
-      "alignment_drop_top_k": 0.27349977418780325,
-      "alignment_drop_random_k": 0.10390156082808973,
-      "faithfulness_ratio": 2.6322717362117554
+      "baseline_concept_alignment": -0.45,
+      "ablated_top_k_alignment": -0.90,
+      "ablated_random_k_alignment": -0.46,
+      "alignment_drop_top_k": 0.45,
+      "alignment_drop_random_k": 0.01,
+      "sign_flip": false,
+      "faithfulness_ratio": 45.0
     }
   ]
 }

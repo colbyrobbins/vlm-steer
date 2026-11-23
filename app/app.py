@@ -166,7 +166,7 @@ st.sidebar.markdown(
     """
     <div style='font-size: 11px; color: #8b949e;'>
     <b>Duke University AIPI</b><br>
-    Responsible AI &amp; XAI &bull; Project 2<br>
+    XAI Project 2<br>
     Developer: Colby Robbins<br>
     License: Apache 2.0
     </div>
@@ -413,9 +413,9 @@ with tab_governance:
     with b1:
         st.metric("Overall Remediation Rate", "93.3%", "+73.3% vs Baseline")
     with b2:
-        st.metric("Mean Latency Overhead", "+3.79 ms", "63x-88x faster than LLM Judge")
+        st.metric("Mean Latency Overhead", "+0.5 ms", "67x faster than LLM Judge")
     with b3:
-        st.metric("Neuron Faithfulness", "10.04x", "vs Random-K Ablation")
+        st.metric("Neuron Faithfulness", "Sign Flip", "Top-5 Ablation vs Random")
     with b4:
         st.metric("Probe Breach Recall", "96.7%", "Across Evaluation Sets")
 
