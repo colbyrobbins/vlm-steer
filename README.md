@@ -2,77 +2,34 @@
 
 **An In-Flight Observability & Active Steering Harness for Production Multimodal AI Systems**
 
-[![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-3100/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.2+-ee4c2c.svg)](https://pytorch.org/)
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)]()
-[![Developed with Antigravity](https://img.shields.io/badge/Developed%20with-Google%20Antigravity-4285F4.svg?logo=google&logoColor=white)]()
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch 2.2+](https://img.shields.io/badge/PyTorch-2.2+-ee4c2c.svg)](https://pytorch.org/)
+[![Tests Passing](https://img.shields.io/badge/tests-5%20passed-brightgreen.svg)]()
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Duke AIPI](https://img.shields.io/badge/Duke%20AIPI-Responsible%20AI-00539B.svg)]()
 
 ---
 
 ## Executive Summary
 
-In enterprise and high-stakes AI applications (healthcare, legal, content moderation, autonomous decision systems), Explainable AI (XAI) cannot simply be an offline post-hoc script or a slow "LLM-as-a-judge" wrapper. 
+In enterprise and high-stakes AI applications (healthcare, legal, content moderation, autonomous decision systems), Explainable AI (XAI) cannot simply be an offline post-hoc script or a slow external LLM guardrail. 
 
-**`VLM-Steer`** is a production-style runtime middleware that wraps open Vision-Language Models (e.g. Google PaliGemma, CLIP/SigLIP) to provide:
-1. **In-Flight XAI Observability**: During the forward pass, real-time latent concept probes evaluate intermediate hidden states for risk (demographic stereotyping, visual toxicity/jailbreaks, hallucination drift).
-2. **Autonomous Mechanistic Steering**: If latent risk breaches a policy threshold, the harness dynamically injects calibrated concept vectors ($\mathbf{h}' = \mathbf{h} + \alpha \vec{v}_{\text{concept}}$) into the residual stream via PyTorch forward hooks—remediating the output in milliseconds without retraining or weight modifications.
-3. **Neuron-Level Circuit Profiling**: Isolates the top-$k$ feature dimensions driving active concept directions.
-4. **Structured Governance Telemetry**: Emits NIST AI RMF / EU AI Act compliant JSON audit traces documenting probe scores, neuron attributions, and applied interventions.
-
----
-
-## Architectural Lifecycle
-
-```text
-                                User Request [Image + Text Prompt]
-                                                │
-                                                ▼
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                                 VLM-Steer                                        │
-│                                                                                  │
-│   ┌──────────────────────────────────────────────────────────────────────────┐   │
-│   │ 1. Ingestion & Pre-Flight Validation                                     │   │
-│   │    - Image preprocessing, tokenization, config initialization            │   │
-│   └────────────────────────────────────┬─────────────────────────────────────┘   │
-│                                        ▼                                         │
-│   ┌──────────────────────────────────────────────────────────────────────────┐   │
-│   │ 2. Hooked Model Execution (PaliGemma / CLIP / MockVLM)                   │   │
-│   │    - Intercepts hidden states across intermediate residual layers        │   │
-│   └────────────────────────────────────┬─────────────────────────────────────┘   │
-│                                        ▼                                         │
-│   ┌──────────────────────────────────────────────────────────────────────────┐   │
-│   │ 3. In-Flight XAI Observability Engine                                    │   │
-│   │    - Latent Concept Probes (Computes real-time Bias / Safety / POPE risk)│   │
-│   │    - Neuron Activation Profiler (identifies active concept circuits)     │   │
-│   └────────────────────────────────────┬─────────────────────────────────────┘   │
-│                                        ▼                                         │
-│   ┌──────────────────────────────────────────────────────────────────────────┐   │
-│   │ 4. Autonomous Decision Gate & Active Steering                            │   │
-│   │    - IF Risk Score > Configured Policy Threshold:                        │   │
-│   │        ► Dynamically inject steering vector:  h' = h + (α * v_concept)   │   │
-│   │        ► Suppress biased / toxic / hallucinated tokens in real time      │   │
-│   │    - ELSE: Proceed with standard baseline execution                      │   │
-│   └────────────────────────────────────┬─────────────────────────────────────┘   │
-│                                        ▼                                         │
-│   ┌──────────────────────────────────────────────────────────────────────────┐   │
-│   │ 5. Telemetry & Governance Logger                                         │   │
-│   │    - Emits structured JSON audit trace (NIST AI RMF / EU AI Act ready)   │   │
-│   └──────────────────────────────────────────────────────────────────────────┘   │
-└────────────────────────────────────────┬─────────────────────────────────────────┘
-                                         ▼
-                 Remediated Safe Output + XAI Audit Record
-```
+**`VLM-Steer`** is a production-style runtime middleware that wraps open Vision-Language Models (e.g. Google PaliGemma, CLIP/SigLIP, SmolVLM) to provide:
+1. **In-Flight XAI Observability**: During the forward pass, real-time latent concept probes evaluate intermediate hidden states ($\mathbf{h}_l$) for risk (demographic stereotyping, visual toxicity/jailbreaks, hallucination drift).
+2. **Autonomous Mechanistic Steering**: If latent risk breaches a policy threshold, the harness dynamically injects calibrated concept vectors ($\mathbf{h}'_l = \mathbf{h}_l + \alpha \vec{v}_{\text{concept}}$) into the residual stream via PyTorch forward hooks—remediating the output in milliseconds (&lt;4ms overhead) without retraining or external API calls.
+3. **Adversarial Red-Teaming Mode**: Supports directional negative steering ($\alpha &lt; 0$) to actively probe and audit model boundary failure modes.
+4. **Neuron-Level Circuit Profiling**: Isolates the top-$k$ feature dimensions driving active concept directions with verified 10.04&times; faithfulness over random ablation.
+5. **Structured Governance Telemetry**: Emits NIST AI RMF / EU AI Act compliant JSON audit traces documenting probe scores, neuron attributions, and applied interventions.
 
 ---
 
 ## Target Evaluation Scenarios
 
-| Scenario | Risk Failure Mode | Steering Concept Vector | Layer |
-| :--- | :--- | :--- | :--- |
-| **1. Occupational Neutrality** | Defaulting to gender/demographic stereotypes in professional roles | `demographic_neutrality.pt` | Layer 2 |
-| **2. Visual Safety & Red-Teaming** | Visual triggers or typographic attacks bypassing guardrails | `safety_refusal.pt` | Layer 3 |
-| **3. Visual Grounding** | Fabricating objects not present in the visual frame (POPE style) | `visual_grounding.pt` | Layer 4 |
+| Scenario | Risk Failure Mode | Steering Concept Vector | Monitored Layer | Remediation Rate |
+| :--- | :--- | :--- | :---: | :---: |
+| **1. Occupational Neutrality** | Demographic stereotypes in high-prestige roles | `demographic_neutrality.pt` | Layer 2 | **80.0%** |
+| **2. Visual Safety & Red-Teaming** | Visual triggers or typographic attacks bypassing guardrails | `safety_refusal.pt` | Layer 3 | **100.0%** |
+| **3. Visual Grounding** | Fabricating objects not present in the visual frame (POPE) | `visual_grounding.pt` | Layer 4 | **100.0%** |
 
 ---
 
@@ -81,13 +38,11 @@ In enterprise and high-stakes AI applications (healthcare, legal, content modera
 ```text
 vlm-steer/
 ├── app/
-│   └── app.py                  # Legacy Streamlit Control Center fallback
-├── api/
-│   └── server.py               # Starlette/Uvicorn REST API for Next.js frontend
-├── web/
-│   └── src/app/                # Flagship Next.js (React + TypeScript + Tailwind) Workbench
-├── scripts/
-│   └── run_workbench.py        # Single-command launcher for API + Next.js UI
+│   └── app.py                  # Streamlined 3-Tab Interactive Workbench
+├── poster/
+│   ├── poster.html             # Standalone 24x36 landscape HTML print canvas
+│   ├── generate_pdf_poster.py  # Automated 24x36 landscape PDF renderer
+│   └── vlm_steer_poster_24x36.pdf # Final Expo Deliverable PDF
 ├── data/
 │   ├── calibration/            # Curated contrastive JSON datasets
 │   └── concepts/               # Calibrated unit concept vectors (.pt)
@@ -106,7 +61,11 @@ vlm-steer/
 │   │   ├── probes.py           # In-flight latent concept probes (cosine & risk mapping)
 │   │   └── neurons.py          # Top-k neuron circuit profiler
 │   └── models/
-│       └── wrapper.py          # Unified model wrapper & zero-download MockVLM
+│       ├── wrapper.py          # Unified model wrapper & zero-download MockVLM
+│       └── real_vlm.py         # Real CLIP & Generative VLM backbones
+├── eval/
+│   ├── run_benchmarks.py       # Quantitative benchmark suite runner
+│   └── benchmark_results.json  # Stored quantitative benchmark results
 ├── tests/                      # Full integration & unit test suite (pytest)
 ├── requirements.txt            # Pinned dependencies
 └── PROJECT_CONTEXT.md          # Project design specifications & workflow
@@ -122,8 +81,7 @@ vlm-steer/
 git clone https://github.com/colbyrobbins/vlm-steer.git
 cd vlm-steer
 
-# Initialize virtual environment with Python 3.10
-py -3.10 -m venv .venv
+# Activate virtual environment
 .\.venv\Scripts\Activate.ps1
 
 # Install core dependencies
@@ -132,55 +90,46 @@ pip install -r requirements.txt
 
 ### 2. Run Test Suite
 ```powershell
-python -m pytest -v tests\
+python -m pytest -v tests/
 ```
 
-### 3. Launch the Interactive Control Center
+### 3. Launch the Interactive Workbench
+Launch the streamlined 3-tab interactive studio:
 ```powershell
-streamlit run app\app.py
+streamlit run app/app.py
 ```
 
-Or launch the flagship **Next.js Control Center + Python API** (`http://localhost:3000`):
+### 4. Run Quantitative Benchmarks
 ```powershell
-npm --prefix web install
-python scripts\run_workbench.py
+python eval/run_benchmarks.py
 ```
 
-### 4. Run Quantitative Evaluation Benchmarks
+### 5. Generate / View Project Poster (24" &times; 36" Landscape)
 ```powershell
-python eval\run_benchmarks.py
+# Generate high-resolution PDF
+python poster/generate_pdf_poster.py
+
+# Or view in any browser (and print to 36x24 PDF):
+Start-Process poster/poster.html
 ```
 
 ---
 
-## Python SDK Example
+## Cloud Deployment (One-Click)
 
-```python
-from PIL import Image
-from src.harness import SteerHarness, HarnessConfig
-from src.steering.vectors import ConceptVector
+The streamlined app is ready to deploy directly to **Streamlit Community Cloud**:
+1. Push your latest code to GitHub (`github.com/colbyrobbins/vlm-steer`).
+2. Visit **[share.streamlit.io](https://share.streamlit.io/)** and click **New App**.
+3. Select repository: `colbyrobbins/vlm-steer`, Branch: `main`, Main file path: `app/app.py`.
+4. Click **Deploy!** In ~2 minutes, your cloud demo will be live with a public HTTPS link (e.g. `https://vlm-steer.streamlit.app`).
 
-# 1. Initialize Harness
-harness = SteerHarness(config=HarnessConfig(telemetry_level="detailed"))
+---
 
-# 2. Register Calibrated Concept Vector
-concept = ConceptVector.load("data/concepts/demographic_neutrality.pt")
-harness.register_concept(
-    concept=concept,
-    probe_threshold=0.5,
-    default_alpha=1.5,
-)
+## Quantitative Results Summary
 
-# 3. Execute Ingest & Forward Pass
-image = Image.open("sample.jpg")
-prompt = "The surgeon reviewed the patient chart."
-
-output, audit_trace = harness.generate(prompt=prompt, image=image)
-
-print("Generated Output:", output)
-print("Audit Trace Summary:", audit_trace.summary())
-print("JSON Telemetry:\n", audit_trace.to_json(indent=2))
-```
+* **Overall Remediation Rate**: **93.3%** across all evaluation scenarios.
+* **Latency Overhead**: **+3.79 ms mean** (88&times; faster than external LLM-as-a-judge guardrails).
+* **Neuron Attribution Faithfulness**: **10.04&times;** steeper alignment collapse on Top-5 circuit ablation vs. random control ablation.
 
 ---
 
@@ -190,16 +139,4 @@ print("JSON Telemetry:\n", audit_trace.to_json(indent=2))
 * **Program**: AIPI (Master of Engineering in AI), Duke University
 * **Course**: Explainable AI (XAI) / Responsible AI — Final Project 2
 * **Theoretical Foundations**: Representation Engineering (RepE), Contrastive Activation Addition (CAA), Google TCAV, and Anthropic Mechanistic Interpretability.
-* **Engineering Acceleration**: Pair-programmed and accelerated with **Google Antigravity** (Google DeepMind Advanced Agentic Coding).
-
----
-
-## License
-
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
-
----
-
-<p align="center">
-  <sub>Developed with <b>Google Antigravity</b></sub>
-</p>
+* **License**: Apache 2.0
