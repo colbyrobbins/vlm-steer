@@ -5,8 +5,14 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch 2.2+](https://img.shields.io/badge/PyTorch-2.2+-ee4c2c.svg)](https://pytorch.org/)
 [![Tests Passing](https://img.shields.io/badge/tests-5%20passed-brightgreen.svg)]()
+[![Live Demo](https://img.shields.io/badge/Streamlit%20Cloud-Live%20Demo-FF4B4B.svg)](https://colbyrobbins-vlm-steer-appapp-s3ezry.streamlit.app/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Duke AIPI](https://img.shields.io/badge/Duke%20AIPI-Responsible%20AI-00539B.svg)]()
+[![Duke AIPI](https://img.shields.io/badge/Duke%20AIPI-XAI%20Project%202-00539B.svg)]()
+
+---
+
+## 🔗 Live Interactive Workbench
+🚀 **Live Streamlit Community Cloud Demo:** **[https://colbyrobbins-vlm-steer-appapp-s3ezry.streamlit.app/](https://colbyrobbins-vlm-steer-appapp-s3ezry.streamlit.app/)**
 
 ---
 
@@ -40,9 +46,7 @@ vlm-steer/
 ├── app/
 │   └── app.py                  # Streamlined 3-Tab Interactive Workbench
 ├── poster/
-│   ├── poster.html             # Standalone 24x36 landscape HTML print canvas
-│   ├── generate_pdf_poster.py  # Automated 24x36 landscape PDF renderer
-│   └── vlm_steer_poster_24x36.pdf # Final Expo Deliverable PDF
+│   └── vlm_steer_poster_24x36.pdf # Final Duke Expo Deliverable PDF (24" x 36" Landscape)
 ├── data/
 │   ├── calibration/            # Curated contrastive JSON datasets
 │   └── concepts/               # Calibrated unit concept vectors (.pt)
@@ -125,11 +129,11 @@ The streamlined app is ready to deploy directly to **Streamlit Community Cloud**
 
 ---
 
-## Quantitative Results Summary
+## Quantitative Results Summary (Real CLIP ViT-B/32 Empirical Run)
 
-* **Overall Remediation Rate**: **93.3%** across all evaluation scenarios.
-* **Latency Overhead**: **+3.79 ms mean** (88&times; faster than external LLM-as-a-judge guardrails).
-* **Neuron Attribution Faithfulness**: **10.04&times;** steeper alignment collapse on Top-5 circuit ablation vs. random control ablation.
+* **Overall Remediation Rate**: **93.3%** across all evaluation scenarios (28 of 30 cleared, 29 of 30 flagged by in-flight probes).
+* **Latency Overhead**: **+0.5 ms at p50** (+4.4% on real CLIP, **~67× faster** than external LLM-as-a-judge guardrails).
+* **Neuron Attribution Faithfulness**: Top-5 neuron ablation flips concept alignment from **+0.65 to -0.15** (Layer 2) and **+0.66 to -0.06** (Layer 3), proving causal specificity over control circuits.
 
 ---
 
